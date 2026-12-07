@@ -166,9 +166,10 @@ footer{text-align:center;font-size:13px;color:var(--muted);margin-top:26px;line-
       var b=document.createElement('button');
       b.type='button'; b.className='chip';
       b.setAttribute('aria-pressed', String(state.date===d));
-      b.disabled = free===0;
-      b.setAttribute('aria-label', longDate(d)+', '+(free?free+' horarios libres':'sin cupos'));
-      b.innerHTML='<span class="dw">'+weekday(d).slice(0,3)+'</span><span class="dn">'+parts(d).d+'</span><span class="left">'+(free?free+' libres':'Agotado')+'</span>';
+      b.disabled = !state.ready || free===0;
+      var label = !state.ready ? '&nbsp;' : (free ? free+' libres' : 'Agotado');
+      b.setAttribute('aria-label', longDate(d)+(!state.ready?'':', '+(free?free+' horarios libres':'sin cupos')));
+      b.innerHTML='<span class="dw">'+weekday(d).slice(0,3)+'</span><span class="dn">'+parts(d).d+'</span><span class="left">'+label+'</span>';
       b.onclick=function(){state.date=d; state.time=null; renderDates(); renderTimes(); sync()};
       box.appendChild(b);
     });
@@ -205,11 +206,13 @@ footer{text-align:center;font-size:13px;color:var(--muted);margin-top:26px;line-
 
   function load(){
     state.data=JSON.parse(JSON.stringify(FALLBACK));
+    state.ready=false;
     renderDates(); renderTimes(); sync();
-    if(!HAS_API){ state.online=false; return }
+    if(!HAS_API){ state.online=false; state.ready=true; renderDates(); return }
     fetchTaken()
-      .then(function(t){ state.data.taken=t; state.online=true; $('apiNotice').classList.add('hidden'); renderDates(); renderTimes(); sync() })
-      .catch(function(){ state.online=false; $('apiNotice').classList.remove('hidden') });
+      .then(function(t){ state.data.taken=t; state.online=true; $('apiNotice').classList.add('hidden') })
+      .catch(function(){ state.online=false; $('apiNotice').classList.remove('hidden') })
+      .then(function(){ state.ready=true; renderDates(); renderTimes(); sync() });
     setInterval(refresh, 60000);
     document.addEventListener('visibilitychange', function(){ if(!document.hidden) refresh() });
   }
