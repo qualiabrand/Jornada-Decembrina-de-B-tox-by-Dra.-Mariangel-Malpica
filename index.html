@@ -205,11 +205,11 @@ footer{text-align:center;font-size:13px;color:var(--muted);margin-top:26px;line-
 
   function load(){
     state.data=JSON.parse(JSON.stringify(FALLBACK));
-    if(!HAS_API){ state.online=false; renderDates(); renderTimes(); sync(); return }
+    renderDates(); renderTimes(); sync();
+    if(!HAS_API){ state.online=false; return }
     fetchTaken()
-      .then(function(t){ state.data.taken=t; state.online=true; $('apiNotice').classList.add('hidden') })
-      .catch(function(){ state.online=false; $('apiNotice').classList.remove('hidden') })
-      .then(function(){ renderDates(); renderTimes(); sync() });
+      .then(function(t){ state.data.taken=t; state.online=true; $('apiNotice').classList.add('hidden'); renderDates(); renderTimes(); sync() })
+      .catch(function(){ state.online=false; $('apiNotice').classList.remove('hidden') });
     setInterval(refresh, 60000);
     document.addEventListener('visibilitychange', function(){ if(!document.hidden) refresh() });
   }
